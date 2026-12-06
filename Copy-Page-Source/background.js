@@ -1,17 +1,17 @@
 "use strict";
 
 browser.action.onClicked.addListener(async (tab) => {
-	const notify = async (message) => {
+	const notify = async (message, bSuccess = true) => {
 		await browser.notifications.create({
 			type: "basic",
 			iconUrl: "/icon.svg",
-			title: "Copy Page Source",
+			title: `${bSuccess ? "✅" : "❌"} Copy Page Source`,
 			message
 		});
 	};
 
 	if (!tab || typeof tab.id !== "number") {
-		await notify("Failed: no active tab.");
+		await notify("Failed: no active tab.", false);
 		return;
 	}
 
@@ -31,6 +31,6 @@ browser.action.onClicked.addListener(async (tab) => {
 		await notify("Page source copied to clipboard.");
 	} catch (error) {
 		const message = error instanceof Error ? error.message : String(error);
-		await notify(`Failed to copy page source: ${message}`);
+		await notify(`Failed to copy page source: ${message}`, false);
 	}
 });
